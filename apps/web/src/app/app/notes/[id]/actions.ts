@@ -1,6 +1,7 @@
 
 'use server';
 import { AppError } from '@xhs/domain';
+import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
 import { connectOriginalNoteLink, requestOriginalRefresh, saveNoteKoreanGuide } from '@xhs/core';
@@ -35,5 +36,6 @@ export async function saveKoreanExplanation(f: FormData) {
   noteId:id,revision:f.get('revision'),sourceHash:f.get('sourceHash'),titleKo:f.get('titleKo'),summaryKo:f.get('summaryKo'),
   takeawayKo:f.get('takeawayKo'),ideaKo:f.get('ideaKo'),publish:f.get('intent')==='publish',reviewed:f.get('reviewed')==='on',
  })));
+ revalidatePath(back);
  redirect(`${back}?explanation=saved`);
 }

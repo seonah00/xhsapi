@@ -3,7 +3,7 @@ test('reviewed Korean explanation remains readable with a failed cover on mobile
  const {default:pg}=await import('pg');const db=new pg.Pool({connectionString:process.env.DATABASE_URL});
  const {randomUUID}=await import('node:crypto');const id=randomUUID(),org='00000000-0000-4000-b000-000000000001';
  const cover='https://sns-i10.rednotecdn.com/korean-guide-fixture.jpg';
- await db.query(`insert into notes(id,org_id,provider,platform_note_id,data_mode,canonical_url,title,body_excerpt,cover_url,provenance) values($1,$2,'mock',$1::text,'mock','https://demo.invalid/note','咖啡','周末喝咖啡',$3,'{}')`,[id,org,cover]);
+ await db.query(`insert into notes(id,org_id,provider,platform_note_id,data_mode,canonical_url,title,body_excerpt,cover_url,provenance) values($1::uuid,$2,'mock',$1::uuid::text,'mock','https://demo.invalid/note','咖啡','周末喝咖啡',$3,'{}')`,[id,org,cover]);
  try {
   await context.route(cover,r=>r.abort());
   await page.setViewportSize({width:375,height:812});
@@ -15,7 +15,7 @@ test('reviewed Korean explanation remains readable with a failed cover on mobile
   await page.goto(`/app/notes/${id}`);await page.getByText('한국어 해설 작성·검토 (관리자)',{exact:true}).click();
   await page.getByLabel('한국어 제목',{exact:true}).fill('주말 커피');
   await page.getByRole('button',{name:'임시 저장',exact:true}).click();await expect(page.getByRole('status').filter({hasText:'한국어 해설을 저장했습니다.'})).toBeVisible();
-  await page.getByText('한국어 해설 작성·검토 (관리자)',{exact:true}).click();
+  if(!await page.getByLabel('한국어 제목',{exact:true}).isVisible()) await page.getByText('한국어 해설 작성·검토 (관리자)',{exact:true}).click();
   await expect(page.getByLabel('한국어 제목',{exact:true})).toHaveValue('주말 커피');
   await page.getByLabel('내용 요약 (2~3줄)',{exact:true}).fill('주말에 마신 커피를 소개합니다.');
   await page.getByLabel('참고할 점',{exact:true}).fill('상황을 구체적으로 제시합니다.');

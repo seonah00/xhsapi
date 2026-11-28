@@ -6,7 +6,7 @@ const user=<T>(uid:string,fn:(ctx:Ctx)=>Promise<T>,orgId=ORG1,mode:'mock'|'live'
 afterAll(()=>pool.end());
 it('keeps drafts private, enforces review and revision, hides stale explanations and isolates organizations/modes',async()=>{
  const id=randomUUID();
- await admin(db=>db.query(`insert into notes(id,org_id,provider,platform_note_id,data_mode,canonical_url,title,body_excerpt,provenance) values($1,$2,'mock',$1::text,'mock','https://demo.invalid/note','咖啡','周末喝咖啡','{}')`,[id,ORG1]));
+ await admin(db=>db.query(`insert into notes(id,org_id,provider,platform_note_id,data_mode,canonical_url,title,body_excerpt,provenance) values($1::uuid,$2,'mock',$1::uuid::text,'mock','https://demo.invalid/note','咖啡','周末喝咖啡','{}')`,[id,ORG1]));
  try {
   const start=await user(U.admin,ctx=>getNoteKoreanGuide(ctx,id));
   const data={noteId:id,sourceHash:start.sourceHash,revision:0,titleKo:'커피',summaryKo:'주말에 커피를 마신 기록입니다.',takeawayKo:'주말이라는 상황을 제시합니다.',ideaKo:'내 주말 경험으로 바꿔 보세요.',publish:false,reviewed:false};
