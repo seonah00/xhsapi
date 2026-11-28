@@ -3,7 +3,7 @@
 import { AppError } from '@xhs/domain';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
-import { connectOriginalNoteLink, requestOriginalRefresh } from '@xhs/core';
+import { connectOriginalNoteLink, requestOriginalRefresh, saveNoteKoreanGuide } from '@xhs/core';
 import { env } from '@/server/env';
 import { service, withPageCtx } from '@/server/ctx';
 import { withAdmin } from '@/app/admin/forbidden-guard';
@@ -26,4 +26,14 @@ export async function refreshOriginal(f: FormData) {
     }
   }));
   redirect(request ? `${back}?refresh=${request}` : back);
+}
+
+export async function saveKoreanExplanation(f: FormData) {
+ const id=z.string().uuid().parse(f.get('noteId'));
+ const back=`/app/notes/${id}`;
+ await orRedirectWithError(back,()=>withAdmin(ctx=>saveNoteKoreanGuide(ctx,{
+  noteId:id,revision:f.get('revision'),sourceHash:f.get('sourceHash'),titleKo:f.get('titleKo'),summaryKo:f.get('summaryKo'),
+  takeawayKo:f.get('takeawayKo'),ideaKo:f.get('ideaKo'),publish:f.get('intent')==='publish',reviewed:f.get('reviewed')==='on',
+ })));
+ redirect(`${back}?explanation=saved`);
 }

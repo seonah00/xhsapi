@@ -1,19 +1,20 @@
+import { NoteKoreanExplanation, NoteKoreanEditor } from '@/components/note-korean-guide';
 import { NoteVideo } from '@/components/note-video';
 import { AutoSearchStatus } from '@/components/auto-search-status';
 import { PendingButton } from '@/components/pending-button';
 import { CopyButton } from '@/components/copy-button';
 import Link from 'next/link';
-import { connectOriginal, refreshOriginal } from './actions';
+import { connectOriginal, refreshOriginal, saveKoreanExplanation } from './actions';
 import { notFound } from 'next/navigation';
 import { z } from 'zod';
-import { getNotes, autoSearchStatus, noteVideoStream } from '@xhs/core';
+import { getNotes, autoSearchStatus, noteVideoStream, getNoteKoreanGuide } from '@xhs/core';
 import { withPageCtx, service } from '@/server/ctx';
 import { CoverThumb } from '@/components/cover-thumb';
 import { Metric } from '@/components/metric';
 import { PageHeader, Card, Thumb, btn } from '@/components/ui';
 
 export const metadata = { title: '게시물 상세' };
-export default async function NoteDetail({params,searchParams}:{params:Promise<{id:string}>;searchParams:Promise<{error?:string;connected?:string;refresh?:string;link?:string}>}) {
+export default async function NoteDetail({params,searchParams}:{params:Promise<{id:string}>;searchParams:Promise<{error?:string;connected?:string;refresh?:string;link?:string;explanation?:string}>}) {
   const {id}=await params;
   const sp=await searchParams;
   if(!z.string().uuid().safeParse(id).success) notFound();
@@ -22,6 +23,8 @@ export default async function NoteDetail({params,searchParams}:{params:Promise<{
   const status=refresh.success ? await withPageCtx(ctx=>autoSearchStatus(ctx,service,refresh.data)) : null;
   if(!note || note.dataMode!==mode) notFound();
 
+  const explanation=await withPageCtx(ctx=>getNoteKoreanGuide(ctx,id));
+
   return <>
     <PageHeader title={note.title ?? '게시물 상세'} description="수집된 게시물 정보입니다. 전체 내용은 샤오홍슈에서 확인하세요."
       actions={<Link href="/app/discover" className={btn.secondary}>탐색으로</Link>}/>
@@ -29,7 +32,10 @@ export default async function NoteDetail({params,searchParams}:{params:Promise<{
     {sp.error && <p role="alert" className="text-warn">{sp.error}</p>}
     {sp.connected && <p role="status">원문 링크를 연결했습니다. 아래 버튼으로 게시물을 여세요.</p>}
     {refresh.success && status && <AutoSearchStatus requestId={refresh.data} original/>}
-    <Card>
+    {sp.explanation==='saved' && <p role="status" className="my-3">한국어 해설을 저장했습니다.</p>}
+    <NoteKoreanExplanation guide={explanation.guide} stale={explanation.stale}/>
+    {canManage && <NoteKoreanEditor id={id} {...explanation} action={saveKoreanExplanation}/>}
+    <div className="mt-5"><Card>
 
       {note.coverUrl ? <CoverThumb src={note.coverUrl} alternateSrc={note.fallbackCoverUrl} alt={note.title ?? '게시물 표지'} fallback={<Thumb seed={note.platformNoteId} type={note.noteType}/>}/> : <Thumb seed={note.platformNoteId} type={note.noteType}/>}
       {videoSrc ? <NoteVideo key={videoSrc} src={videoSrc}/> : note.noteType === 'video' && <p id="video" className="my-3 text-sm text-muted">현재 재생 가능한 영상 주소가 수집되지 않았습니다.</p>}
@@ -69,6 +75,6 @@ export default async function NoteDetail({params,searchParams}:{params:Promise<{
         <p className="text-xs text-muted">샤오홍슈에서 실제로 열리는 이 게시물의 전체 공유 주소를 입력하세요. 게시물을 보관하는 동안 함께 보관하며 검색·계정·단축 주소는 받지 않습니다. 별도 API 비용은 없습니다.</p>
         <button className={btn.secondary}>원문 링크 연결</button>
       </form>}
-    </Card>
+    </Card></div>
   </>;
 }
