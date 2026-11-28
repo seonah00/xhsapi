@@ -27,6 +27,7 @@ test('reviewed Korean explanation remains readable with a failed cover on mobile
   await page.reload();await expect(page.getByRole('heading',{name:'주말 커피'})).toBeVisible();
   await expect(page.getByText('표지를 불러오지 못함')).toBeVisible();
   await expect(page.getByText('내가 방문한 카페 경험으로 바꿔 보세요.')).toBeVisible();
+  await page.screenshot({path:'test-results/student-library/korean-explanation-mobile.png',fullPage:true});
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
   await db.query('update notes set title=$2 where id=$1',[id,'新标题']);
   await page.reload();await expect(page.getByRole('heading',{name:'주말 커피'})).toHaveCount(0);
