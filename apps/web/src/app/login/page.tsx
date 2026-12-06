@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { demoLoginEnabled, supabaseAuthEnabled } from '@/server/env';
 import { withService } from '@/server/db';
 import { btn, Card, ErrorNotice, input, label, Notice } from '@/components/ui';
@@ -27,6 +28,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
       <p className="mt-1 text-sm text-muted">샤오홍슈 게시물·해시태그·중국어 표현 모음</p>
       <div className="mt-6">
         <ErrorNotice message={error} />
+        {done === 'signup' && <div className="mb-4"><Notice tone="ok">회원가입이 완료됐습니다. 이메일과 비밀번호로 로그인하세요.</Notice></div>}
         {done === 'password' && <div className="mb-4"><Notice tone="ok">비밀번호를 설정했습니다. 새 비밀번호로 로그인하세요.</Notice></div>}
         {supabaseAuthEnabled() ? (
           <Card>
@@ -37,7 +39,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
               <div><label htmlFor="password" className={label}>비밀번호</label><input id="password" name="password" type="password" autoComplete="current-password" required maxLength={200} className={input} /></div>
               <button className={`${btn.primary} w-full`}>로그인</button>
             </form>
-            <p className="mt-4 text-xs text-muted">계정은 초대 링크로만 만들 수 있습니다. 비밀번호를 잊었다면 조직 관리자에게 비밀번호 설정 링크를 요청하세요.</p>
+            <p className="mt-4 text-xs text-muted"><Link href="/signup" className="underline">수강생 회원가입</Link> · 비밀번호를 잊었다면 조직 관리자에게 비밀번호 설정 링크를 요청하세요.</p>
           </Card>
         ) : enabled ? (
           <Card>

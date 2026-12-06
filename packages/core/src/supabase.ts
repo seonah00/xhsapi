@@ -68,9 +68,9 @@ export class SupabaseAuth {
     return { userId: user.data.id };
   }
 
-  /** Invite-only accounts: confirmed immediately because the one-time invitation link was the proof. */
-  async createUser(email: string, password?: string): Promise<{ userId: string }> {
-    const r = await this.call('/admin/users', { method: 'POST', admin: true, body: { email, ...(password ? { password } : {}), email_confirm: true } });
+  /** Server-authorized account creation; email confirmation is skipped, not evidence of mailbox ownership. */
+  async createUser(email: string, password?: string, name?: string): Promise<{ userId: string }> {
+    const r = await this.call('/admin/users', { method: 'POST', admin: true, body: { email, ...(password ? { password } : {}), email_confirm: true, ...(name ? { user_metadata: { full_name: name } } : {}) } });
     if (r.status >= 400) {
       const msg = `${r.json?.error_code ?? ''} ${r.json?.msg ?? r.json?.message ?? ''}`;
       if (/password/i.test(msg)) throw new AuthError('weak_password');
