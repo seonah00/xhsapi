@@ -40,10 +40,10 @@ export default async function SetPassword({ searchParams }: { searchParams: Prom
         <Card>
           <form action={setPassword} className="space-y-3">
             <input type="hidden" name="token" value={token} />
-            <div><label htmlFor="password" className={label}>새 비밀번호 (10자 이상)</label>
-              <input id="password" name="password" type="password" required minLength={10} maxLength={72} autoComplete="new-password" className={input} /></div>
+            <div><label htmlFor="password" className={label}>새 비밀번호 (6자 이상)</label>
+              <input id="password" name="password" type="password" required minLength={6} maxLength={72} autoComplete="new-password" className={input} /></div>
             <div><label htmlFor="password2" className={label}>새 비밀번호 확인</label>
-              <input id="password2" name="password2" type="password" required minLength={10} maxLength={72} autoComplete="new-password" className={input} /></div>
+              <input id="password2" name="password2" type="password" required minLength={6} maxLength={72} autoComplete="new-password" className={input} /></div>
             <button className={`${btn.primary} w-full`}>설정하기</button>
           </form>
           <p className="mt-3 text-xs text-muted">이 링크는 한 번만 쓸 수 있습니다.</p>

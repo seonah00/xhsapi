@@ -113,10 +113,10 @@ export default async function InvitePage({ params, searchParams }: { params: Pro
                   <input type="hidden" name="token" value={token} />
                   <div><label htmlFor="email" className={label}>이메일</label>
                     <input id="email" name="email" type="email" required maxLength={200} autoComplete="username" defaultValue={inv?.email ?? ''} readOnly={!!inv?.email} className={input} /></div>
-                  <div><label htmlFor="password" className={label}>비밀번호 (10자 이상)</label>
-                    <input id="password" name="password" type="password" required minLength={10} maxLength={72} autoComplete="new-password" className={input} /></div>
+                  <div><label htmlFor="password" className={label}>비밀번호 (6자 이상)</label>
+                    <input id="password" name="password" type="password" required minLength={6} maxLength={72} autoComplete="new-password" className={input} /></div>
                   <div><label htmlFor="password2" className={label}>비밀번호 확인</label>
-                    <input id="password2" name="password2" type="password" required minLength={10} maxLength={72} autoComplete="new-password" className={input} /></div>
+                    <input id="password2" name="password2" type="password" required minLength={6} maxLength={72} autoComplete="new-password" className={input} /></div>
                   <button className={`${btn.primary} w-full`}>계정 만들고 참여하기</button>
                 </form>
                 <p className="mt-3 text-xs text-muted">이미 계정이 있나요? <Link className="underline" href={`/login?next=${encodeURIComponent(`/invite/${token}`)}`}>로그인 후 참여하기</Link></p>

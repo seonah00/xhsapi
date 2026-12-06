@@ -1,5 +1,5 @@
 import { expect, it, vi } from 'vitest';
-import { SupabaseAuth } from '../../packages/core/src/supabase.ts';
+import { SupabaseAuth, passwordProblem } from '../../packages/core/src/supabase.ts';
 
 it('creates a password account without sending verification mail and stores the name', async () => {
   const fetcher=vi.fn(async()=>new Response(JSON.stringify({id:'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'}),{status:201}));
@@ -15,4 +15,11 @@ it('does not silently accept duplicate or failed account creation', async () => 
     const auth=new SupabaseAuth('https://auth.example.invalid','public','secret',async()=>new Response('{}',{status}));
     await expect(auth.createUser('student@example.invalid','Safe-Password-123!')).rejects.toMatchObject({kind});
   }
+});
+
+it('accepts six characters and rejects five while retaining other password checks',()=>{
+  expect(passwordProblem('Ab3!xy')).toBeNull();
+  expect(passwordProblem('Ab3!x')).toContain('6자');
+  expect(passwordProblem('student123','student@example.invalid')).toContain('이메일');
+  expect(passwordProblem('가'.repeat(25))).toContain('72');
 });

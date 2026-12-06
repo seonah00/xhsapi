@@ -25,7 +25,7 @@ export class AuthError extends Error {
 
 const UserId = z.object({ id: z.string().uuid(), email: z.string().nullable().optional() });
 
-export const PASSWORD_MIN = 10;
+export const PASSWORD_MIN = 6;
 /** bcrypt (used by Supabase Auth) only reads 72 bytes. */
 export function passwordProblem(password: string, email?: string): string | null {
   if (password.length < PASSWORD_MIN) return `비밀번호는 ${PASSWORD_MIN}자 이상이어야 합니다.`;

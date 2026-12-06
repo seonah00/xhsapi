@@ -30,16 +30,16 @@ test('real login: bootstrap admin, invite-only sign-up, one-time password links,
 
   // 1) First admin sets a password with the bootstrap link (single use).
   await page.goto(adminLink);
-  await page.getByLabel('새 비밀번호 (10자 이상)').fill('admin-pass-2026!');
+  await page.getByLabel('새 비밀번호 (6자 이상)').fill('admin-pass-2026!');
   await page.getByLabel('새 비밀번호 확인').fill('different-pass-2026');
   await page.getByRole('button', { name: '설정하기' }).click();
   await expect(page.getByRole('alert').filter({ hasText: '일치하지 않습니다' })).toBeVisible();
-  await page.getByLabel('새 비밀번호 (10자 이상)').fill('admin-pass-2026!');
+  await page.getByLabel('새 비밀번호 (6자 이상)').fill('admin-pass-2026!');
   await page.getByLabel('새 비밀번호 확인').fill('admin-pass-2026!');
   await page.getByRole('button', { name: '설정하기' }).click();
   await expect(page.getByText('비밀번호를 설정했습니다.')).toBeVisible();
   await page.goto(adminLink);
-  await page.getByLabel('새 비밀번호 (10자 이상)').fill('another-pass-2026');
+  await page.getByLabel('새 비밀번호 (6자 이상)').fill('another-pass-2026');
   await page.getByLabel('새 비밀번호 확인').fill('another-pass-2026');
   await page.getByRole('button', { name: '설정하기' }).click();
   await expect(page.getByRole('alert').filter({ hasText: '이미 사용되었습니다' })).toBeVisible();
@@ -66,7 +66,7 @@ test('real login: bootstrap admin, invite-only sign-up, one-time password links,
   await expect(page.getByRole('button', { name: '계정 만들고 참여하기' })).toBeVisible();
   await expect(page.getByText('E2E 조직', { exact: false })).toBeVisible();
   await expect(page.getByLabel('이메일')).toHaveValue('student-e2e@example.invalid');
-  await page.getByLabel('비밀번호 (10자 이상)').fill('student-pass-2026');
+  await page.getByLabel('비밀번호 (6자 이상)').fill('student-pass-2026');
   await page.getByLabel('비밀번호 확인').fill('student-pass-2026');
   await page.getByRole('button', { name: '계정 만들고 참여하기' }).click();
   await page.waitForURL(/\/app/);
@@ -96,7 +96,7 @@ test('real login: bootstrap admin, invite-only sign-up, one-time password links,
   const reset = (await row.getByTestId('password-link').textContent())!;
   await page.context().clearCookies();
   await page.goto(reset);
-  await page.getByLabel('새 비밀번호 (10자 이상)').fill('student-new-2026');
+  await page.getByLabel('새 비밀번호 (6자 이상)').fill('student-new-2026');
   await page.getByLabel('새 비밀번호 확인').fill('student-new-2026');
   await page.getByRole('button', { name: '설정하기' }).click();
   await expect(page.getByText('비밀번호를 설정했습니다.')).toBeVisible();

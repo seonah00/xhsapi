@@ -47,7 +47,7 @@ describe('Supabase Auth client (against the local fake)', () => {
   });
 
   it('password policy', () => {
-    expect(passwordProblem('short')).toMatch(/10자/);
+    expect(passwordProblem('short')).toMatch(/6자/);
     expect(passwordProblem('minsu-password-2026', 'minsu@example.com')).toMatch(/이메일/);
     expect(passwordProblem('비밀번호'.repeat(7))).toMatch(/72/);
     expect(passwordProblem('correct-horse-battery')).toBeNull();
